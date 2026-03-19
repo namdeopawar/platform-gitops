@@ -1,0 +1,21 @@
+name: payment-service
+cluster: dev
+environment: dev
+namespace: ecommerce
+port: 8093
+image:
+  repository: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/payment-service
+  tag: sha-bootstrap
+ingress:
+  enabled: false
+  host: payment.dev.example.com
+resources:
+  requests:
+    cpu: 150m
+    memory: 192Mi
+  limits:
+    cpu: 400m
+    memory: 384Mi
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 5

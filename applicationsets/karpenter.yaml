@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: karpenter
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - env: dev
+            cluster: dev
+          - env: staging
+            cluster: staging
+          - env: prod
+            cluster: prod
+  template:
+    metadata:
+      name: "{{.cluster}}-karpenter"
+    spec:
+      project: platform
+      source:
+        repoURL: oci://public.ecr.aws/karpenter
+        chart: karpenter
+        targetRevision: 1.3.1
+        helm:
+          values: |
+            settings:
+              clusterName: ecommerce-platform-{{.env}}-eks
+      destination:
+        name: "{{.cluster}}"
+        namespace: kube-system
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true

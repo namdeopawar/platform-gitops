@@ -1,0 +1,21 @@
+name: cart-service
+cluster: prod
+environment: prod
+namespace: ecommerce
+port: 8082
+image:
+  repository: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/cart-service
+  tag: release-0.1.0
+ingress:
+  enabled: false
+  host: cart.example.com
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+autoscaling:
+  minReplicas: 3
+  maxReplicas: 6

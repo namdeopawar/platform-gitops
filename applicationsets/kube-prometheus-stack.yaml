@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  generators:
+    - list:
+        elements:
+          - cluster: dev
+          - cluster: staging
+          - cluster: prod
+  template:
+    metadata:
+      name: "{{cluster}}-kube-prometheus-stack"
+    spec:
+      project: platform
+      source:
+        repoURL: https://prometheus-community.github.io/helm-charts
+        chart: kube-prometheus-stack
+        targetRevision: 69.4.1
+        helm:
+          values: |
+            grafana:
+              enabled: true
+            prometheus:
+              prometheusSpec:
+                retention: 15d
+      destination:
+        name: "{{cluster}}"
+        namespace: observability
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

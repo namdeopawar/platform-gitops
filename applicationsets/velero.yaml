@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: velero
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - env: dev
+            cluster: dev
+          - env: staging
+            cluster: staging
+          - env: prod
+            cluster: prod
+  template:
+    metadata:
+      name: "{{.cluster}}-velero"
+    spec:
+      project: platform
+      source:
+        repoURL: https://vmware-tanzu.github.io/helm-charts
+        chart: velero
+        targetRevision: 8.5.0
+        helm:
+          values: |
+            credentials:
+              useSecret: false
+            configuration:
+              backupStorageLocation:
+                - name: default
+                  provider: aws
+                  bucket: replace-me-{{.env}}-backups
+            initContainers:
+              - name: velero-plugin-for-aws
+                image: velero/velero-plugin-for-aws:v1.10.0
+                volumeMounts:
+                  - mountPath: /target
+                    name: plugins
+      destination:
+        name: "{{.cluster}}"
+        namespace: platform-system
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

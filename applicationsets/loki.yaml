@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: loki
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  generators:
+    - list:
+        elements:
+          - cluster: dev
+          - cluster: staging
+          - cluster: prod
+  template:
+    metadata:
+      name: "{{cluster}}-loki"
+    spec:
+      project: platform
+      source:
+        repoURL: https://grafana.github.io/helm-charts
+        chart: loki
+        targetRevision: 6.25.1
+        helm:
+          values: |
+            deploymentMode: SingleBinary
+            singleBinary:
+              replicas: 1
+      destination:
+        name: "{{cluster}}"
+        namespace: observability
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true

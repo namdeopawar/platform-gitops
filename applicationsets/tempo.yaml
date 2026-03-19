@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tempo
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  generators:
+    - list:
+        elements:
+          - cluster: dev
+          - cluster: staging
+          - cluster: prod
+  template:
+    metadata:
+      name: "{{cluster}}-tempo"
+    spec:
+      project: platform
+      source:
+        repoURL: https://grafana.github.io/helm-charts
+        chart: tempo-distributed
+        targetRevision: 1.18.1
+        helm:
+          values: |
+            traces:
+              otlp:
+                grpc:
+                  enabled: true
+                http:
+                  enabled: true
+      destination:
+        name: "{{cluster}}"
+        namespace: observability
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true

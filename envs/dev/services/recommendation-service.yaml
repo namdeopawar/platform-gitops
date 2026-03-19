@@ -1,0 +1,21 @@
+name: recommendation-service
+cluster: dev
+environment: dev
+namespace: ecommerce
+port: 8084
+image:
+  repository: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/recommendation-service
+  tag: sha-bootstrap
+ingress:
+  enabled: false
+  host: recommendation.dev.example.com
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 4

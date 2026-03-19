@@ -1,0 +1,21 @@
+name: api-gateway
+cluster: dev
+environment: dev
+namespace: ecommerce
+port: 8080
+image:
+  repository: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/api-gateway
+  tag: sha-bootstrap
+ingress:
+  enabled: true
+  host: api.dev.example.com
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 4

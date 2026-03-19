@@ -1,0 +1,21 @@
+name: shipping-service
+cluster: staging
+environment: staging
+namespace: ecommerce
+port: 8094
+image:
+  repository: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/shipping-service
+  tag: candidate-0.1.0
+ingress:
+  enabled: false
+  host: shipping.staging.example.com
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 6

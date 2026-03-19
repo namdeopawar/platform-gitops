@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cert-manager
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            cluster: dev
+          - env: staging
+            cluster: staging
+          - env: prod
+            cluster: prod
+  template:
+    metadata:
+      name: "{{cluster}}-cert-manager"
+    spec:
+      project: platform
+      source:
+        repoURL: https://charts.jetstack.io
+        chart: cert-manager
+        targetRevision: v1.17.1
+        helm:
+          values: |
+            installCRDs: true
+      destination:
+        name: "{{cluster}}"
+        namespace: cert-manager
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

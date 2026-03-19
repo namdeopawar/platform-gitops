@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: aws-load-balancer-controller
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - env: dev
+            cluster: dev
+          - env: staging
+            cluster: staging
+          - env: prod
+            cluster: prod
+  template:
+    metadata:
+      name: "{{.cluster}}-aws-load-balancer-controller"
+    spec:
+      project: platform
+      source:
+        repoURL: https://aws.github.io/eks-charts
+        chart: aws-load-balancer-controller
+        targetRevision: 1.11.0
+        helm:
+          values: |
+            clusterName: ecommerce-platform-{{.env}}-eks
+            serviceAccount:
+              create: true
+              name: aws-load-balancer-controller
+      destination:
+        name: "{{.cluster}}"
+        namespace: kube-system
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true

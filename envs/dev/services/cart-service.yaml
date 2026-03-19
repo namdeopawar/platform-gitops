@@ -1,0 +1,21 @@
+name: cart-service
+cluster: dev
+environment: dev
+namespace: ecommerce
+port: 8082
+image:
+  repository: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/cart-service
+  tag: sha-bootstrap
+ingress:
+  enabled: false
+  host: cart.dev.example.com
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 4

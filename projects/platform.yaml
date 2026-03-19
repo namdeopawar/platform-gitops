@@ -1,0 +1,56 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/YOUR_ORG/platform-gitops.git
+    - https://charts.jetstack.io
+    - https://charts.external-secrets.io
+    - https://kubernetes-sigs.github.io/external-dns/
+    - https://aws.github.io/eks-charts
+    - https://kubernetes-sigs.github.io/metrics-server/
+    - https://vmware-tanzu.github.io/helm-charts
+    - https://kyverno.github.io/kyverno/
+    - https://prometheus-community.github.io/helm-charts
+    - https://grafana.github.io/helm-charts
+    - https://open-telemetry.github.io/opentelemetry-helm-charts
+    - oci://public.ecr.aws/karpenter
+  destinations:
+    - namespace: cert-manager
+      name: dev
+    - namespace: cert-manager
+      name: staging
+    - namespace: cert-manager
+      name: prod
+    - namespace: external-secrets
+      name: dev
+    - namespace: external-secrets
+      name: staging
+    - namespace: external-secrets
+      name: prod
+    - namespace: kube-system
+      name: dev
+    - namespace: kube-system
+      name: staging
+    - namespace: kube-system
+      name: prod
+    - namespace: observability
+      name: dev
+    - namespace: observability
+      name: staging
+    - namespace: observability
+      name: prod
+    - namespace: platform-system
+      name: dev
+    - namespace: platform-system
+      name: staging
+    - namespace: platform-system
+      name: prod
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

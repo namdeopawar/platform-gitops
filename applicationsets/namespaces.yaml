@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: namespaces
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            cluster: dev
+          - env: staging
+            cluster: staging
+          - env: prod
+            cluster: prod
+  template:
+    metadata:
+      name: "{{cluster}}-namespaces"
+    spec:
+      project: platform
+      source:
+        repoURL: https://github.com/YOUR_ORG/platform-gitops.git
+        targetRevision: main
+        path: argocd-resources/namespaces
+      destination:
+        name: "{{cluster}}"
+        namespace: platform-system
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

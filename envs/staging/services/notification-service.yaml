@@ -1,0 +1,21 @@
+name: notification-service
+cluster: staging
+environment: staging
+namespace: ecommerce
+port: 8083
+image:
+  repository: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/notification-service
+  tag: candidate-0.1.0
+ingress:
+  enabled: false
+  host: notification.staging.example.com
+resources:
+  requests:
+    cpu: 150m
+    memory: 192Mi
+  limits:
+    cpu: 350m
+    memory: 320Mi
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 5

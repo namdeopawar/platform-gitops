@@ -1,0 +1,72 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ecommerce-services
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  goTemplate: true
+  generators:
+    - git:
+        repoURL: https://github.com/YOUR_ORG/platform-gitops.git
+        revision: main
+        files:
+          - path: envs/*/services/*.yaml
+  template:
+    metadata:
+      name: "{{ .cluster }}-{{ .name }}"
+    spec:
+      project: apps
+      source:
+        repoURL: https://github.com/YOUR_ORG/ecommerce-apps.git
+        targetRevision: main
+        path: charts/microservice
+        helm:
+          releaseName: "{{ .name }}"
+          values: |
+            nameOverride: {{ .name }}
+            fullnameOverride: {{ .name }}
+            image:
+              repository: {{ .image.repository }}
+              tag: {{ .image.tag }}
+            service:
+              port: {{ .port }}
+              targetPort: {{ .port }}
+            ingress:
+              enabled: {{ .ingress.enabled }}
+              className: alb
+              annotations:
+                alb.ingress.kubernetes.io/scheme: internet-facing
+                alb.ingress.kubernetes.io/target-type: ip
+              hosts:
+                - host: {{ .ingress.host }}
+                  path: /
+            env:
+              APP_ENV: {{ .environment }}
+              SERVICE_NAME: {{ .name }}
+            resources:
+              requests:
+                cpu: {{ .resources.requests.cpu }}
+                memory: {{ .resources.requests.memory }}
+              limits:
+                cpu: {{ .resources.limits.cpu }}
+                memory: {{ .resources.limits.memory }}
+            autoscaling:
+              enabled: true
+              minReplicas: {{ .autoscaling.minReplicas }}
+              maxReplicas: {{ .autoscaling.maxReplicas }}
+              targetCPUUtilizationPercentage: 70
+            serviceMonitor:
+              enabled: true
+              interval: 30s
+              path: /metrics
+      destination:
+        name: "{{ .cluster }}"
+        namespace: "{{ .namespace }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

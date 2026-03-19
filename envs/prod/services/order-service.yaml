@@ -1,0 +1,21 @@
+name: order-service
+cluster: prod
+environment: prod
+namespace: ecommerce
+port: 8092
+image:
+  repository: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/order-service
+  tag: release-0.1.0
+ingress:
+  enabled: false
+  host: order.example.com
+resources:
+  requests:
+    cpu: 300m
+    memory: 384Mi
+  limits:
+    cpu: 700m
+    memory: 768Mi
+autoscaling:
+  minReplicas: 3
+  maxReplicas: 8

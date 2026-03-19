@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: fluent-bit
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  generators:
+    - list:
+        elements:
+          - cluster: dev
+          - cluster: staging
+          - cluster: prod
+  template:
+    metadata:
+      name: "{{cluster}}-fluent-bit"
+    spec:
+      project: platform
+      source:
+        repoURL: https://fluent.github.io/helm-charts
+        chart: fluent-bit
+        targetRevision: 0.48.9
+        helm:
+          values: |
+            config:
+              outputs: |
+                [OUTPUT]
+                    Name loki
+                    Match *
+                    Host loki-gateway.observability.svc.cluster.local
+                    Port 80
+                    Labels job=fluent-bit
+      destination:
+        name: "{{cluster}}"
+        namespace: observability
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
