@@ -5,8 +5,8 @@ metadata:
   namespace: argocd
 spec:
   sourceRepos:
-    - https://github.com/YOUR_ORG/platform-gitops.git
-    - https://github.com/YOUR_ORG/ecommerce-apps.git
+    - https://github.com/namdeopawar/platform-gitops.git
+    - https://github.com/namdeopawar/ecommerce-apps.git
   destinations:
     - namespace: ecommerce
       name: dev

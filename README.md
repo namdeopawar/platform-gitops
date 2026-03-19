@@ -13,8 +13,8 @@ GitOps repository for Argo CD, cluster add-ons, policy enforcement, observabilit
 
 Replace these placeholders before first sync:
 
-- `https://github.com/YOUR_ORG/platform-gitops.git`
-- `https://github.com/YOUR_ORG/ecommerce-apps.git`
+- `https://github.com/namdeopawar/platform-gitops.git`
+- `https://github.com/namdeopawar/ecommerce-apps.git`
 - `123456789012.dkr.ecr.ap-south-1.amazonaws.com`
 - `*.example.com`
 - any `replace-me-*` bucket names in add-on values
